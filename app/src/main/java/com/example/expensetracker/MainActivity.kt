@@ -42,6 +42,12 @@ import com.example.expensetracker.presentation.ApiExpensesScreen
 import com.example.expensetracker.ui.theme.ExpenseTrackerTheme
 import com.example.expensetracker.viewmodel.HomeUiState
 import com.example.expensetracker.viewmodel.HomeViewModel
+import com.example.expensetracker.presentation.SignUpScreen
+
+import com.example.expensetracker.presentation.LoginScreen
+import com.example.expensetracker.domain.repository.AuthRepository
+import com.example.expensetracker.viewmodel.LoginViewModel
+import org.koin.compose.koinInject
 
 data class Expense(
     val id: Int,
@@ -109,6 +115,15 @@ fun ExpenseTrackerApp() {
         val navController = rememberNavController()
         val homeViewModel: HomeViewModel = koinViewModel()
 
+        val loginViewModel: LoginViewModel = koinViewModel()
+        val authRepository: AuthRepository = koinInject()
+
+        val startDestination = if (authRepository.currentUserId != null) {
+            "home"
+             } else {
+             "auth"
+             }
+
         var locationText by remember {
             mutableStateOf("")
         }
@@ -146,7 +161,7 @@ fun ExpenseTrackerApp() {
             ) {
                 NavHost(
                     navController = navController,
-                    startDestination = "home"
+                    startDestination = startDestination
                 ) {
 
                     composable("home") {
@@ -177,7 +192,33 @@ fun ExpenseTrackerApp() {
                                 )
                             },
 
-                            locationText = locationText
+                            locationText = locationText,
+
+                            onSignOut = {
+                                loginViewModel.signOut()
+                                navController.navigate("auth") {
+                                    popUpTo("home") {
+                                        inclusive = true
+                                    }
+                                    launchSingleTop = true
+                                }
+                            }
+
+                        )
+
+                    }
+
+                    composable("auth") {
+                        LoginScreen(
+                            viewModel = loginViewModel,
+                            onAuthenticated = {
+                                navController.navigate("home") {
+                                    popUpTo("auth") {
+                                        inclusive = true
+                                    }
+                                    launchSingleTop = true
+                                }
+                            }
                         )
                     }
 
@@ -252,7 +293,8 @@ fun HomeRoute(
     onThemeChange: (Boolean) -> Unit,
     onNearMeClick: () -> Unit,
     locationText: String,
-    viewModel: HomeViewModel
+    viewModel: HomeViewModel,
+    onSignOut: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -267,6 +309,7 @@ fun HomeRoute(
         onCategorySelected = viewModel::onCategorySelected,
         onRetry = viewModel::retry,
         onNearMeClick = onNearMeClick,
+        onSignOut = onSignOut,
         locationText = locationText
     )
 }
@@ -283,6 +326,7 @@ fun HomeScreen(
     onRetry: () -> Unit,
     onApiClick: () -> Unit,
     onNearMeClick: () -> Unit = {},
+    onSignOut: () -> Unit,
     locationText: String = ""
 ) {
     Scaffold(
@@ -322,6 +366,12 @@ fun HomeScreen(
                     onClick = { onThemeChange(!darkMode) }
                 ) {
                     Text(if (darkMode) "☀ Light" else "☾ Dark")
+                }
+
+                TextButton(
+                    onClick = onSignOut
+                ) {
+                    Text("Sign Out")
                 }
             }
 
@@ -818,6 +868,7 @@ fun HomeScreenPreview() {
         onThemeChange = {},
         onSearchQueryChange = {},
         onCategorySelected = {},
+            onSignOut = {},
         onRetry = {}
         )
     }
@@ -838,7 +889,8 @@ fun HomeLoadingPreview() {
             onThemeChange = {},
             onSearchQueryChange = {},
             onCategorySelected = {},
-            onRetry = {}
+            onRetry = {},
+            onSignOut = {}
         )
     }
 }
@@ -861,7 +913,8 @@ fun HomeEmptyPreview() {
             onThemeChange = {},
             onSearchQueryChange = {},
             onCategorySelected = {},
-            onRetry = {}
+            onRetry = {},
+            onSignOut = {}
         )
     }
 }
@@ -883,7 +936,8 @@ fun HomeErrorPreview() {
             onSearchQueryChange = {},
             onCategorySelected = {},
             onApiClick = {},
-            onRetry = {}
+            onRetry = {},
+            onSignOut = {}
         )
     }
 }

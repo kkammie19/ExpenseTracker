@@ -8,6 +8,11 @@ import com.example.expensetracker.presentation.ExpenseViewModel
 import org.koin.androidx.viewmodel.dsl.viewModel
 import org.koin.dsl.module
 
+import com.example.expensetracker.data.repository.AuthRepositoryImpl
+import com.example.expensetracker.domain.repository.AuthRepository
+import com.example.expensetracker.viewmodel.LoginViewModel
+
+//отвечает за создание репозиториев и ViewModel
 val appModule = module {
     // Local Repository
     single {
@@ -19,6 +24,10 @@ val appModule = module {
         ExpenseRepositoryImpl(get())
     }
 
+    single<AuthRepository> {
+        AuthRepositoryImpl(get())
+    }
+
     // Remote ViewModel
     viewModel {
         ExpenseViewModel(get())
@@ -27,4 +36,8 @@ val appModule = module {
     viewModel {
         HomeViewModel(get())
     }
+
+    viewModel { LoginViewModel(get()) }
+
+
 }
