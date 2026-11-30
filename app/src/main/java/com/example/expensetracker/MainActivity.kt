@@ -49,6 +49,8 @@ import com.example.expensetracker.domain.repository.AuthRepository
 import com.example.expensetracker.viewmodel.LoginViewModel
 import org.koin.compose.koinInject
 
+import com.example.expensetracker.presentation.FirestoreExpensesScreen
+
 data class Expense(
     val id: Int,
     val title: String,
@@ -186,6 +188,10 @@ fun ExpenseTrackerApp() {
                                 navController.navigate("api")
                             },
 
+                            onFirestoreClick = {
+                                navController.navigate("firestore")
+                            },
+
                             onNearMeClick = {
                                 locationPermissionLauncher.launch(
                                     Manifest.permission.ACCESS_COARSE_LOCATION
@@ -279,6 +285,10 @@ fun ExpenseTrackerApp() {
                             }
                         )
                     }
+
+                    composable("firestore") {
+                        FirestoreExpensesScreen()
+                    }
                 }
             }
         }
@@ -294,7 +304,8 @@ fun HomeRoute(
     onNearMeClick: () -> Unit,
     locationText: String,
     viewModel: HomeViewModel,
-    onSignOut: () -> Unit
+    onSignOut: () -> Unit,
+    onFirestoreClick: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -310,7 +321,8 @@ fun HomeRoute(
         onRetry = viewModel::retry,
         onNearMeClick = onNearMeClick,
         onSignOut = onSignOut,
-        locationText = locationText
+        locationText = locationText,
+        onFirestoreClick = onFirestoreClick
     )
 }
 
@@ -327,7 +339,8 @@ fun HomeScreen(
     onApiClick: () -> Unit,
     onNearMeClick: () -> Unit = {},
     onSignOut: () -> Unit,
-    locationText: String = ""
+    locationText: String = "",
+    onFirestoreClick: () -> Unit
 ) {
     Scaffold(
         floatingActionButton = {
@@ -408,6 +421,13 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Load Expenses from API")
+            }
+
+            Button(
+                onClick = onFirestoreClick,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Firestore Expenses")
             }
 
             Spacer(Modifier.height(8.dp))
@@ -867,9 +887,8 @@ fun HomeScreenPreview() {
         darkMode = false,
         onThemeChange = {},
         onSearchQueryChange = {},
-        onCategorySelected = {},
-            onSignOut = {},
-        onRetry = {}
+        onCategorySelected = {}, onSignOut = {},
+        onRetry = {}, onFirestoreClick = {}
         )
     }
 }
@@ -890,7 +909,8 @@ fun HomeLoadingPreview() {
             onSearchQueryChange = {},
             onCategorySelected = {},
             onRetry = {},
-            onSignOut = {}
+            onSignOut = {},
+            onFirestoreClick = {}
         )
     }
 }
@@ -914,7 +934,8 @@ fun HomeEmptyPreview() {
             onSearchQueryChange = {},
             onCategorySelected = {},
             onRetry = {},
-            onSignOut = {}
+            onSignOut = {},
+            onFirestoreClick = {}
         )
     }
 }
@@ -937,7 +958,8 @@ fun HomeErrorPreview() {
             onCategorySelected = {},
             onApiClick = {},
             onRetry = {},
-            onSignOut = {}
+            onSignOut = {},
+            onFirestoreClick = {}
         )
     }
 }

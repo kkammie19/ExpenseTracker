@@ -13,6 +13,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+import com.google.firebase.messaging.FirebaseMessaging
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
+import kotlinx.coroutines.tasks.await
+import com.google.firebase.auth.FirebaseAuth
+
 data class LoginUiState(
     val isLoading: Boolean = false,
     val message: String? = null,
@@ -38,6 +44,8 @@ class LoginViewModel(
             try {
                 authRepository.signIn(email, password)
 
+                saveFcmToken()
+
                 _uiState.value = LoginUiState(
                     isAuthenticated = true
                 )
@@ -55,6 +63,8 @@ class LoginViewModel(
 
             try {
                 authRepository.signUp(email, password)
+
+                saveFcmToken()
 
                 _uiState.value = LoginUiState(
                     isAuthenticated = true
@@ -94,6 +104,26 @@ class LoginViewModel(
 
             else ->
                 "Something went wrong. Try again."
+        }
+    }
+
+    private suspend fun saveFcmToken() {
+        try {
+            val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+
+            val token = FirebaseMessaging.getInstance().token.await()
+
+            FirebaseFirestore.getInstance()
+                .collection("users")
+                .document(uid)
+                .set(
+                    mapOf("fcmToken" to token),
+                    SetOptions.merge()
+                )
+                .await()
+
+        } catch (e: Exception) {
+            // Token saving failure should not block authentication
         }
     }
 }
